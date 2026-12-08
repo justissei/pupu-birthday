@@ -254,6 +254,7 @@
     await wait(600);
     svg.classList.add('glow');
     sky.boost();
+    music.swell();
 
     finaleEl.classList.add('active');
     for (const [id, ms] of [['caption', 600], ['wish', 1800], ['sign', 1800]]) {
@@ -262,7 +263,63 @@
     }
   }
 
+  /* ---------- Musik ---------- */
+  const music = (() => {
+    const audio = $('music');
+    const btn = $('mute');
+    let ctx = null, gain = null, ok = true;
+
+    audio.addEventListener('error', () => { ok = false; btn.hidden = true; });
+
+    // Volume diatur lewat Web Audio supaya fade juga jalan di iPhone.
+    function ramp(to, secs) {
+      if (gain) {
+        const now = ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(to, now + secs);
+      } else {
+        audio.volume = to;
+      }
+    }
+
+    function start() {
+      if (!ok) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+        gain = ctx.createGain();
+        gain.gain.value = 0;
+        ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+        ctx.resume();
+      } catch (e) {
+        ctx = gain = null;
+        audio.volume = 0.5;
+      }
+      audio.play().then(() => {
+        btn.hidden = false;
+        ramp(0.55, reduce ? 0.5 : 4);
+      }).catch(() => { btn.hidden = true; });
+    }
+
+    function setMuted(m) {
+      audio.muted = m;
+      btn.setAttribute('aria-pressed', String(m));
+      btn.setAttribute('aria-label', m ? 'Nyalakan musik' : 'Matikan musik');
+    }
+    btn.addEventListener('click', () => setMuted(!audio.muted));
+
+    document.addEventListener('visibilitychange', () => {
+      if (!ok || audio.paused === document.hidden) return;
+      if (document.hidden) audio.pause();
+      else if (!btn.hidden) audio.play().catch(() => {});
+    });
+
+    return { start, swell: () => ramp(0.85, 3) };
+  })();
+
   $('open').addEventListener('click', async () => {
+    music.start();
     sky.setLevel(1);
     intro.classList.add('is-fading');
     await wait(1200);

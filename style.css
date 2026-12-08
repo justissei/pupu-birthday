@@ -80,6 +80,29 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+/* Tombol musik */
+.mute {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.mute[hidden] { display: none; }
+.mute:hover { color: var(--star); }
+.mute svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mute .i-off, .mute[aria-pressed="true"] .i-on { display: none; }
+.mute[aria-pressed="true"] .i-off { display: block; }
+
 /* Stage */
 #stage { justify-content: flex-start; padding-top: max(8vh, env(safe-area-inset-top)); }
 
