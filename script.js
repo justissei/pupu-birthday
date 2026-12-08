@@ -257,7 +257,7 @@
     music.swell();
 
     finaleEl.classList.add('active');
-    for (const [id, ms] of [['caption', 600], ['wish', 1800], ['sign', 1800]]) {
+    for (const [id, ms] of [['caption', 600], ['wish', 1800], ['sign', 1800], ['wa', 2000]]) {
       await wait(ms);
       $(id).classList.add('show');
     }
