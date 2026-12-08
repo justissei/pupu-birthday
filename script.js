@@ -11,13 +11,13 @@
   const days = Math.round((today - START) / 86400000);
 
   const LINES = [
-    'Juli 2025. Satu kedai, belum saling kenal.',
-    'Awalnya cuma obrolan kerja. Lama-lama aku yang nungguin.',
-    `${days} hari sejak itu. Aku belum bosan.`,
-    'Aku nggak pernah ngerayain ulang tahun.',
-    'Tapi buat kamu, aku pengen.',
-    'Makasih udah sabar sama aku.',
-    'Semoga tahun ini baik ke kamu, sebaik kamu ke aku.',
+    'Juli 2025. Satu kedai, dua orang yang belum saling kenal. Waktu itu aku nggak tahu, orang yang tiap hari aku lihat bakal jadi sepenting ini.',
+    'Awalnya cuma obrolan kerja. Nanya ini, nanya itu. Tapi lama-lama aku sadar, aku yang paling nungguin kapan bisa ngobrol sama kamu lagi.',
+    `Sekarang udah ${days} hari sejak itu. Udah lewat banyak hari, yang seru, yang capek, yang biasa aja. Dan aku masih belum bosan sama kamu.`,
+    'Jujur, aku nggak pernah ngerayain ulang tahun. Nggak pernah dirayain juga. Jadi aku nggak terlalu ngerti harus ngapain di hari kayak gini.',
+    'Tapi buat kamu, aku pengen nyoba. Mungkin ini nggak sempurna, tapi semuanya aku siapin khusus buat kamu.',
+    'Makasih udah sabar sama aku. Sama sifatku yang kadang nyebelin, sama aku yang nggak selalu tahu cara ngomong yang bener.',
+    'Semoga di umur yang baru ini, dunia lebih baik ke kamu, sebaik kamu ke orang-orang di sekitarmu. Termasuk ke aku.',
   ];
 
   /* ---------- Langit latar (canvas) ---------- */
@@ -219,7 +219,7 @@
       activate(step);
       busy = false;
     } else {
-      await wait(4200);
+      await wait(2500 + LINES[i].length * 45);
       finale();
     }
   }
@@ -256,7 +256,7 @@
     sky.boost();
 
     finaleEl.classList.add('active');
-    for (const [id, ms] of [['caption', 600], ['wish', 1800], ['sign', 1800], ['replay', 2200]]) {
+    for (const [id, ms] of [['caption', 600], ['wish', 1800], ['sign', 1800]]) {
       await wait(ms);
       $(id).classList.add('show');
     }
@@ -275,5 +275,4 @@
     activate(0);
   });
 
-  $('replay').addEventListener('click', () => location.reload());
 })();

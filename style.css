@@ -107,8 +107,8 @@ body {
 
 .line {
   font-style: italic;
-  font-size: clamp(1.4rem, 6vw, 2rem);
-  line-height: 1.35;
+  font-size: clamp(1.2rem, 5vw, 1.65rem);
+  line-height: 1.45;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 1s ease, transform 1s ease;
@@ -128,19 +128,6 @@ body {
   text-shadow: 0 0 24px rgba(232, 160, 180, 0.35);
 }
 .sign { font-style: italic; font-size: 1.2rem; color: var(--rose); }
-.link {
-  margin-top: 1.5rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  background: none;
-  border: 0;
-  color: var(--muted);
-  font: 400 1rem var(--font);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.link:hover { color: var(--star); }
 
 /* Constellation */
 .node { opacity: 0; pointer-events: none; outline: none; transition: opacity 1.2s ease; }
