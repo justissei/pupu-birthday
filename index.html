@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05060F">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Pixelify+Sans:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,6 +27,13 @@
     <button id="open" class="btn" type="button">Lihat</button>
   </section>
 
+  <canvas id="game" class="game" aria-hidden="true" hidden></canvas>
+  <p id="walk-hint" class="walk-hint" hidden>Tahan layar untuk berjalan</p>
+  <div id="dialog" class="dialog" role="dialog" aria-live="polite" hidden>
+    <p id="dialog-text"></p>
+    <span class="dialog-next" aria-hidden="true"></span>
+  </div>
+
   <main id="stage" class="screen" hidden>
     <p id="hint" class="hint">Sentuh bintang yang bersinar</p>
     <div id="progress" class="progress" aria-hidden="true"></div>
@@ -41,6 +48,7 @@
     </div>
   </main>
 
+  <script src="game.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

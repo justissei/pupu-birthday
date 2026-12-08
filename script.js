@@ -318,18 +318,25 @@
     return { start, swell: () => ramp(0.85, 3) };
   })();
 
-  $('open').addEventListener('click', async () => {
-    music.start();
+  async function showFinale() {
     sky.setLevel(1);
-    intro.classList.add('is-fading');
-    await wait(1200);
-    intro.hidden = true;
+    hint.style.display = 'none';
+    progress.style.display = 'none';
+    memory.forEach((n) => n.g.classList.add('done'));
     stage.classList.add('is-fading');
     stage.hidden = false;
     void stage.offsetWidth;
     stage.classList.remove('is-fading');
-    await wait(900);
-    activate(0);
+    await wait(1200);
+    finale();
+  }
+
+  $('open').addEventListener('click', async () => {
+    music.start();
+    intro.classList.add('is-fading');
+    await wait(1200);
+    intro.hidden = true;
+    window.PupuGame.start(LINES, showFinale);
   });
 
 })();
