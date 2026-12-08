@@ -131,8 +131,9 @@ body {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: max(28px, env(safe-area-inset-bottom));
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 84px);
   z-index: 2;
+  padding: 0 16px;
   text-align: center;
   font: 400 1rem "Pixelify Sans", monospace;
   color: var(--star);
@@ -246,6 +247,43 @@ body {
   transition: background 0.25s, color 0.25s;
 }
 .wa-btn:hover, .wa-btn:focus-visible { background: var(--gold); color: var(--deep); }
+
+/* Controller */
+.pad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right));
+  pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pad[hidden] { display: none; }
+.pad-group { display: flex; gap: 12px; pointer-events: auto; }
+.pad-btn {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 3px var(--deep), 0 5px 0 0 rgba(0, 0, 0, 0.4);
+  background: rgba(11, 16, 38, 0.82);
+  color: var(--star);
+  font: 500 0.8rem/1 "Pixelify Sans", monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.pad-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.pad-btn.down { background: var(--gold); color: var(--deep); transform: translateY(3px); box-shadow: 0 0 0 3px var(--deep), 0 2px 0 0 rgba(0, 0, 0, 0.4); }
+#act-btn.ready { color: var(--gold); animation: blink 0.9s steps(2, jump-none) infinite; }
+#act-btn.ready.down { color: var(--deep); animation: none; }
 
 /* Constellation */
 .node { opacity: 0; pointer-events: none; outline: none; transition: opacity 1.2s ease; }

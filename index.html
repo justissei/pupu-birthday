@@ -28,7 +28,17 @@
   </section>
 
   <canvas id="game" class="game" aria-hidden="true" hidden></canvas>
-  <p id="walk-hint" class="walk-hint" hidden>Tahan layar untuk berjalan</p>
+  <p id="walk-hint" class="walk-hint" hidden>Jalan ke bintang emas, lalu tekan AKSI</p>
+  <div id="pad" class="pad" hidden>
+    <div class="pad-group">
+      <button class="pad-btn" data-k="left" type="button" aria-label="Kiri"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 2 5 7 9Z"/></svg></button>
+      <button class="pad-btn" data-k="right" type="button" aria-label="Kanan"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 8 5 3 9Z"/></svg></button>
+    </div>
+    <div class="pad-group">
+      <button class="pad-btn pad-txt" data-k="jump" type="button">LOMPAT</button>
+      <button id="act-btn" class="pad-btn pad-txt" data-k="action" type="button">AKSI</button>
+    </div>
+  </div>
   <div id="dialog" class="dialog" role="dialog" aria-live="polite" hidden>
     <p id="dialog-text"></p>
     <span class="dialog-next" aria-hidden="true"></span>
@@ -44,7 +54,7 @@
         <p id="caption" class="caption">Juli 2025. Awal dari kita.</p>
         <h2 id="wish" class="wish">Selamat ulang tahun, Pupu.</h2>
         <p id="sign" class="sign">— dari aku, yang sayang kamu.</p>
-        <a id="wa" class="wa-btn" href="https://wa.me/6287838613317?text=Selamat%20ulang%20tahun%2C%20Pupu%21%20Semoga%20di%20umur%20yang%20baru%20ini%20kamu%20selalu%20sehat%2C%20bahagia%2C%20dan%20dikelilingi%20orang-orang%20yang%20sayang%20sama%20kamu." target="_blank" rel="noopener">Kirim ucapan ke Pupu</a>
+        <a id="wa" class="wa-btn" href="https://wa.me/6287838613317?text=Selamat%20ulang%20tahun%2C%20Pupu%21%20Semoga%20di%20umur%20yang%20baru%20ini%20kamu%20selalu%20sehat%2C%20bahagia%2C%20dan%20dikelilingi%20orang-orang%20yang%20sayang%20sama%20kamu.">Kirim ucapan ke Pupu</a>
       </div>
     </div>
   </main>

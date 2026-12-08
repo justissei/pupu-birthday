@@ -18,9 +18,11 @@
     I: ['111', '010', '010', '010', '111'],
   };
 
-  let cv, ctx, S, W, H, G, lines, onDone, dialog, dText, hintEl;
+  let cv, ctx, S, W, H, G, lines, onDone, dialog, dText, hintEl, pad, actBtn;
   let last = 0, cam = 0, typing = null, dialogOpen = false;
-  const st = { x: 20, hold: false, frame: 0, anim: 0, t: 0, idx: 0, paused: false, done: false, moved: false };
+  const st = { x: 20, frame: 0, anim: 0, t: 0, idx: 0, done: false, moved: false, facing: 1, jy: 0, vy: 0, near: false };
+  const keys = { left: 0, right: 0 };
+  const REACH = 24;
   let bgStars = [], snow = [], city = [], cityLen = 0, shoots = [], nextShoot = 2500;
 
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -263,7 +265,7 @@
   /* ---------- Dialog ---------- */
   function openDialog(str) {
     dialogOpen = true;
-    st.hold = false;
+    keys.left = keys.right = 0;
     dialog.hidden = false;
     dialog.classList.remove('ready');
     void dialog.offsetWidth;
@@ -293,7 +295,6 @@
     dialog.classList.remove('open');
     setTimeout(() => { if (!dialogOpen) dialog.hidden = true; }, 250);
     st.idx++;
-    st.paused = false;
     if (st.idx >= stations.length) end();
   }
 
@@ -304,6 +305,7 @@
       setTimeout(() => {
         cv.hidden = true;
         hintEl.hidden = true;
+        pad.hidden = true;
         onDone();
       }, 1500);
     }, 900);
@@ -315,55 +317,110 @@
     last = now;
     st.t += dt;
 
-    if (!st.paused && !st.done && st.hold) {
-      st.x += 0.045 * dt;
+    const dir = !dialogOpen && !st.done ? keys.right - keys.left : 0;
+    if (dir) {
+      st.facing = dir;
+      st.x += dir * 0.05 * dt;
       st.anim += dt;
-      if (st.anim > 160) { st.frame ^= 1; st.anim = 0; }
+      if (st.anim > 150) { st.frame ^= 1; st.anim = 0; }
       if (!st.moved) { st.moved = true; hintEl.classList.add('gone'); }
     } else {
       st.frame = 0;
     }
+    st.x = Math.max(8, Math.min(stations[stations.length - 1].x + 40, st.x));
+
+    // Lompat: gravitasi sederhana
+    if (st.jy < 0 || st.vy < 0) {
+      st.vy += 0.0006 * dt;
+      st.jy += st.vy * dt;
+      if (st.jy >= 0) { st.jy = 0; st.vy = 0; }
+      st.frame = 1;
+    }
 
     const target = stations[st.idx];
-    if (target && !st.paused && st.x >= target.x - 16) {
-      st.x = target.x - 16;
-      st.paused = true;
-      target.seen = true;
-      st.frame = 0;
-      openDialog(lines[st.idx]);
-    }
+    st.near = !!target && !dialogOpen && !st.done && Math.abs(st.x - target.x) < REACH;
+    actBtn.classList.toggle('ready', st.near);
 
     cam = Math.max(0, st.x - W * 0.3);
     background();
-    for (const s of stations) {
+    stations.forEach((s, i) => {
       const sx = s.x - cam;
-      if (sx < -60 || sx > W + 60) continue;
+      if (sx < -60 || sx > W + 60) return;
       s.draw(sx, G);
-      if (!s.seen) marker(sx, G - s.h - 10, s.big);
+      if (i === st.idx && !s.seen) marker(sx, G - s.h - 10, s.big);
+    });
+
+    const hx = Math.round(st.x - cam), hy = G + Math.round(st.jy);
+    if (st.facing < 0) {
+      ctx.save();
+      ctx.translate(hx * 2, 0);
+      ctx.scale(-1, 1);
+      hero(hx, hy);
+      ctx.restore();
+    } else {
+      hero(hx, hy);
     }
-    hero(st.x - cam, G);
+    if (st.near) {
+      const b = Math.round(Math.sin(st.t / 200));
+      R(hx - 3, hy - 27 + b, 7, 9, C.gold);
+      R(hx - 2, hy - 26 + b, 5, 7, C.dark);
+      R(hx, hy - 25 + b, 1, 3, C.gold);
+      R(hx, hy - 21 + b, 1, 1, C.gold);
+    }
     drawSnow(dt);
 
     if (!cv.hidden) requestAnimationFrame(frame);
   }
 
-  /* ---------- Input ---------- */
+  /* ---------- Input: controller layar + keyboard ---------- */
+  function jump() {
+    if (st.done || dialogOpen || st.jy < 0) return;
+    st.vy = -0.17;
+  }
+
+  function action() {
+    if (st.done) return;
+    if (dialogOpen) { advanceDialog(); return; }
+    const target = stations[st.idx];
+    if (target && Math.abs(st.x - target.x) < REACH) {
+      target.seen = true;
+      openDialog(lines[st.idx]);
+    }
+  }
+
+  function press(k, on) {
+    if (k === 'left' || k === 'right') keys[k] = on && !dialogOpen ? 1 : 0;
+    else if (on && k === 'jump') jump();
+    else if (on && k === 'action') action();
+  }
+
   function bindInput() {
-    const down = (e) => {
-      if (st.done) return;
-      if (dialogOpen) { e.preventDefault(); advanceDialog(); return; }
-      st.hold = true;
-    };
-    const up = () => { st.hold = false; };
-    addEventListener('pointerdown', (e) => { if (!e.target.closest('.mute')) down(e); });
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
-    addEventListener('blur', up);
-    addEventListener('keydown', (e) => {
-      if (e.repeat && dialogOpen) return;
-      if (['ArrowRight', ' ', 'Enter', 'd', 'D'].includes(e.key)) { e.preventDefault(); down(e); }
+    pad.querySelectorAll('[data-k]').forEach((btn) => {
+      const k = btn.dataset.k;
+      const off = () => { btn.classList.remove('down'); press(k, false); };
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        btn.classList.add('down');
+        press(k, true);
+      });
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointercancel', off);
+      btn.addEventListener('lostpointercapture', off);
     });
-    addEventListener('keyup', (e) => { if (['ArrowRight', ' ', 'd', 'D'].includes(e.key)) up(); });
+    dialog.addEventListener('pointerdown', (e) => { e.preventDefault(); if (dialogOpen) advanceDialog(); });
+
+    const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
+      ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump', Enter: 'action', e: 'action', E: 'action', x: 'action', X: 'action' };
+    addEventListener('keydown', (e) => {
+      const k = map[e.key];
+      if (!k || cv.hidden) return;
+      e.preventDefault();
+      if (e.repeat && (k === 'jump' || k === 'action')) return;
+      press(k, true);
+    });
+    addEventListener('keyup', (e) => { const k = map[e.key]; if (k && !cv.hidden) press(k, false); });
+    addEventListener('blur', () => { keys.left = keys.right = 0; });
     addEventListener('contextmenu', (e) => { if (!cv.hidden) e.preventDefault(); });
   }
 
@@ -376,12 +433,15 @@
       dialog = document.getElementById('dialog');
       dText = document.getElementById('dialog-text');
       hintEl = document.getElementById('walk-hint');
+      pad = document.getElementById('pad');
+      actBtn = document.getElementById('act-btn');
       buildCity();
       resize();
       addEventListener('resize', resize);
       bindInput();
       cv.hidden = false;
       hintEl.hidden = false;
+      pad.hidden = false;
       requestAnimationFrame(() => cv.classList.add('show'));
       requestAnimationFrame(frame);
     },
