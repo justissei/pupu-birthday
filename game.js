@@ -21,7 +21,7 @@
   let cv, ctx, S, W, H, G, lines, onDone, dialog, dText, hintEl;
   let last = 0, cam = 0, typing = null, dialogOpen = false;
   const st = { x: 20, hold: false, frame: 0, anim: 0, t: 0, idx: 0, paused: false, done: false, moved: false };
-  let bgStars = [], snow = [], city = [], cityLen = 0;
+  let bgStars = [], snow = [], city = [], cityLen = 0, shoots = [], nextShoot = 2500;
 
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 
@@ -164,7 +164,7 @@
     G = H - Math.max(36, Math.round(H * 0.22));
     const r = rng(7);
     bgStars = Array.from({ length: Math.round(W * G / 90) }, () => ({
-      x: Math.floor(r() * W), y: Math.floor(r() * G * 0.8), p: r() * 6.28, big: r() < 0.1,
+      x: Math.floor(r() * W), y: Math.floor(r() * G * 0.8), p: r() * 6.28, big: r() < 0.1, d: 0.4 + r() * 0.9,
     }));
     snow = reduce ? [] : Array.from({ length: Math.round(W * H / 220) }, () => ({
       x: r() * W, y: r() * H, v: 0.008 + r() * 0.012, d: r() * 6.28,
@@ -192,12 +192,32 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, G);
 
+    // Bintang bergeser pelan ke kiri (drift + paralaks kamera), lapisan dekat lebih cepat.
     for (const s of bgStars) {
-      ctx.globalAlpha = reduce ? 0.8 : 0.45 + 0.45 * Math.sin(st.t / 700 + s.p);
-      R(s.x, s.y, 1, 1, C.star);
-      if (s.big) { R(s.x - 1, s.y, 3, 1, C.star); R(s.x, s.y - 1, 1, 3, C.star); }
+      const shift = (reduce ? 0 : st.t * 0.0025 * s.d) + cam * 0.06 * s.d;
+      const x = Math.round((((s.x - shift) % W) + W) % W);
+      ctx.globalAlpha = reduce ? 0.8 : 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(st.t / 450 + s.p));
+      R(x, s.y, 1, 1, C.star);
+      if (s.big) { R(x - 1, s.y, 3, 1, C.star); R(x, s.y - 1, 1, 3, C.star); }
     }
     ctx.globalAlpha = 1;
+
+    // Bintang jatuh pixel
+    if (!reduce) {
+      if (st.t > nextShoot) {
+        shoots.push({ x: W * (0.3 + Math.random() * 0.7), y: Math.random() * G * 0.4, born: st.t });
+        nextShoot = st.t + 3500 + Math.random() * 5000;
+      }
+      shoots = shoots.filter((f) => st.t - f.born < 900);
+      for (const f of shoots) {
+        const age = st.t - f.born, hx = f.x - age * 0.09, hy = f.y + age * 0.045;
+        for (let i = 0; i < 8; i++) {
+          ctx.globalAlpha = (1 - i / 8) * Math.sin((Math.PI * age) / 900);
+          R(hx + i * 2, hy - i, 1, 1, C.star);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // Bulan
     const mx = W - 22, my = 18, mr = 6;
